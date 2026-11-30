@@ -18,7 +18,8 @@ services:
 
     ports:
       # >>> service ports (add-service.sh inserts above the end marker)
-      - "${PLUMB_HTTPS_PORT:-6443}:6443"
+      # plumb parked: no plumb server yet. Restore with sites/plumb.conf.template.
+      # - "${PLUMB_HTTPS_PORT:-6443}:6443"
       - "${CAIRN_HTTPS_PORT:-7443}:7443"
       - "${SKERRY_HTTPS_PORT:-8443}:8443"
       # <<< service ports
