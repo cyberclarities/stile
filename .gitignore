@@ -6,3 +6,4 @@ certs/*
 service-template/out/
 stile-ca.crt
 .DS_Store
+sbom/

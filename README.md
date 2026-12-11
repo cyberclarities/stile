@@ -146,6 +146,24 @@ Docker Compose 2.24.4 or later. Plumb's override uses `ports: !reset []` to
 stop publishing 6443, which older versions do not understand. Check with
 `docker compose version`.
 
+## SBOM
+
+`./sbom.sh` writes an SPDX 2.3 SBOM for the built image to `sbom/`, in JSON
+and tag-value. Run it on the host that runs the proxy, after a build:
+
+```sh
+docker compose build && ./sbom.sh
+```
+
+It scans the image, not the Dockerfile. The base image and openssl are not
+pinned, so only the built image says which packages are really in it. Files
+are named for the image ID, which ties each SBOM to one build. `sbom/` is
+ignored by git; keep the files with whatever release record needs them.
+
+syft does the scanning, from its own container (`anchore/syft`, override
+with `SYFT_IMAGE`) or a local install if one is on the PATH. It reads a
+`docker save` archive and is never given the Docker socket.
+
 ## Files
 
 ```
@@ -159,5 +177,6 @@ sites/*.conf.template            one per service
 docker-entrypoint.d/40-local-ca.sh  local CA and per-site certificates
 certs/                           optional real certificates
 add-service.sh                   scaffolds a new service
+sbom.sh                          SPDX SBOM of the built image, into sbom/
 service-template/                what add-service.sh fills in
 ```
