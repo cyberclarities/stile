@@ -1,0 +1,4 @@
+# Stile deploys on Linux. Keep every text file LF in the repo and in every
+# checkout, including Windows ones where core.autocrlf would otherwise turn
+# them into CRLF. A CRLF shell script fails in bash and in the container.
+* text=auto eol=lf

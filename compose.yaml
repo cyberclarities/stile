@@ -6,7 +6,7 @@
 #
 # Each project keeps its own TCP port, the same one its Caddy used:
 #   plumb 6443   cairn 7443   skerry 8443
-# To add a project: ./add-service.sh (see README.md, "Adding a service").
+# To add a project: scripts/add-service.sh (see docs/adding-a-service.md).
 name: stile
 
 services:

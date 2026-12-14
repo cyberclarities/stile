@@ -41,6 +41,12 @@ Upstreams are resolved per request, not at startup. A project that is down
 returns 502 on its own port; it does not keep nginx from starting or take the
 other projects down with it.
 
+## Requirements
+
+Docker Compose 2.24.4 or later. Plumb's override uses `ports: !reset []` to
+stop publishing 6443, which older versions do not understand. Check with
+`docker compose version`.
+
 ## First run
 
 ```sh
@@ -67,97 +73,9 @@ Port collisions are the other first-run snag. If `docker compose up` here
 reports a port already allocated, a project's Caddy (or plumb itself) is
 still bound to it. Step 2 clears it, then `docker compose up -d` here again.
 
-## Certificates
+## More
 
-Every site gets a certificate at startup from a local CA the proxy creates
-once and keeps in the `stile_state` volume. Trust that CA on a
-workstation and every site behind this proxy is trusted, including ones added
-later:
-
-```sh
-docker compose cp nginx:/var/lib/stile/ca/ca.crt ./stile-ca.crt
-```
-
-On macOS, open the file in Keychain Access, add it to the System keychain,
-and set it to Always Trust. This replaces the per-project Caddy roots that
-workstations trusted before; those can be removed once every project is
-moved over.
-
-A site's certificate is reissued at startup when its names change or it is
-within 30 days of expiry. It is not renewed while the container keeps
-running, so restart the proxy at least once a year.
-
-For a real certificate on one site, see `certs/README.md`.
-
-## What carried over from Caddy, and what changed
-
-Carried over:
-
-- **Forwarded headers.** `X-Forwarded-For` is overwritten with the connecting
-  address, the way Caddy did it. CAIRN's audit trail depends on that (see the
-  note in `cairn/app/routes/auth.py`). `X-Forwarded-Proto` and
-  `X-Forwarded-Host` are set for the apps' ProxyFix.
-- **Wrong-host requests are refused.** A request whose Host is not the site's
-  name gets 421, never the app. The apps trust `X-Forwarded-Host`, so passing
-  arbitrary hosts through would let a client choose the host in generated
-  links.
-- **CAIRN's 10-minute timeouts and uploads.** `CAIRN_MAX_BODY` defaults to
-  512m to match `MAX_UPLOAD_MB`. Nginx's own default is 1 MB, which would have
-  broken restores outright. Request bodies stream to the app instead of
-  spooling to disk, as with Caddy.
-- **Security headers.** Each app already sets its own. The proxy fills in
-  `nosniff`, `X-Frame-Options`, `Referrer-Policy` and HSTS only when the app
-  sent none, so plumb's stricter `no-referrer` is left alone.
-- **gzip**, and `http://` on an HTTPS port redirects to `https://`.
-
-Changed:
-
-- One CA for all projects instead of one per project.
-- Plumb still terminates its own TLS, so nginx speaks HTTPS to it and does not
-  verify plumb's self-signed certificate. That hop stays on the `stile_net`
-  network. If plumb gains a plain-HTTP mode, switch its `proxy_pass` to
-  `http://` and drop the `proxy_ssl_*` lines.
-- Each project's `SERVER_NAME` is no longer read by a proxy. Set the matching
-  `<NAME>_SERVER_NAME` here, and keep `BASE_URL` in the project's `.env`
-  pointed at the same name and port, since the apps still use it for links.
-
-## Adding a service
-
-```sh
-./add-service.sh tern 9443 8000                 # app speaks plain HTTP on 8000
-./add-service.sh tern 9443 8443 --tls-upstream  # app speaks HTTPS itself
-```
-
-That writes `sites/tern.conf.template`, adds port 9443 to `compose.yaml`,
-appends `TERN_*` settings to `.env.example` (and `.env`), and writes a starter
-override for the project to `service-template/out/tern.docker-compose.nginx.yml`.
-It starts nothing. Review the output, copy the override into the project, set
-`COMPOSE_FILE` in the project's `.env`, then `docker compose up -d --build`
-here and `docker compose up -d` there.
-
-Done by hand, it is the same three edits: a template in `sites/`, a port line
-in `compose.yaml`, and the `<NAME>_*` variables in `.env`. Only variables named
-`*_SERVER_NAME`, `*_UPSTREAM` and `*_MAX_BODY` are substituted into templates,
-so nginx's own `$variables` are never touched.
-
-## Requirements
-
-Docker Compose 2.24.4 or later. Plumb's override uses `ports: !reset []` to
-stop publishing 6443, which older versions do not understand. Check with
-`docker compose version`.
-
-## Files
-
-```
-compose.yaml                     the proxy container, ports, network, hardening
-Dockerfile                       nginx-unprivileged plus openssl
-.env.example                     per-service names, upstreams, ports, body limits
-nginx/nginx.conf                 global settings, resolver, header defaults
-nginx/snippets/proxy.conf        forwarded headers, streaming, security headers
-nginx/snippets/https-listener.conf  http2, http-to-https redirect
-sites/*.conf.template            one per service
-docker-entrypoint.d/40-local-ca.sh  local CA and per-site certificates
-certs/                           optional real certificates
-add-service.sh                   scaffolds a new service
-service-template/                what add-service.sh fills in
-```
+- [Certificates](docs/certificates.md): trusting the local CA, renewal, and real certificates for one site
+- [Adding a service](docs/adding-a-service.md): `scripts/add-service.sh` and the same edits by hand
+- [What carried over from Caddy](docs/migrating-from-caddy.md): headers, timeouts, uploads, and what changed
+- [Files](docs/layout.md): what lives where in this repo
