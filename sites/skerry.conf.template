@@ -19,9 +19,10 @@ server {
     include /etc/nginx/snippets/https-listener.conf;
     include /etc/nginx/conf.d/tls/skerry.inc;
 
-    # Settings > restore takes an uploaded SQLite file. Skerry sets no limit of
-    # its own and Caddy set none either, so size this to the largest database
-    # you expect to restore.
+    # Settings > Database > Import takes an uploaded SQLite file. Skerry caps
+    # that upload itself at DB_IMPORT_MAX_BYTES (1 GB by default) and every
+    # other request at 2 MB. The smaller of this and Skerry's cap wins, so
+    # set this at or above DB_IMPORT_MAX_BYTES, sized to your largest backup.
     client_max_body_size ${SKERRY_MAX_BODY};
 
     # GUNICORN_TIMEOUT defaults to 300s. Give the app the full window plus a
