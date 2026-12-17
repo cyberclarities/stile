@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Add a service to the shared proxy.
 #
-#   ./add-service.sh NAME HTTPS_PORT UPSTREAM_PORT [--tls-upstream]
+#   scripts/add-service.sh NAME HTTPS_PORT UPSTREAM_PORT [--tls-upstream]
 #
 #   NAME            Lowercase project name, e.g. "tern". Becomes the site file
 #                   name, the env prefix (TERN_), and the upstream alias
@@ -14,10 +14,11 @@
 #
 # It writes sites/NAME.conf.template, adds the port to compose.yaml, appends
 # the settings to .env.example (and .env, if present), and writes a starter
-# docker-compose.nginx.yml for the project into service-template/out/.
+# docker-compose.nginx.yml for the project into scripts/out/.
+# Run it from anywhere; it works from the repo root.
 # Nothing is started. Review, then: docker compose up -d --build
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."     # repo root: sites/, compose.yaml, .env live there
 
 die() { printf 'add-service: %s\n' "$*" >&2; exit 1; }
 
@@ -51,7 +52,7 @@ awk -v N="$name" -v V="$var" -v P="$port" -v S="$scheme" -v T="$up_tls" '
     { gsub(/__NAME__/, N); gsub(/__VAR__/, V); gsub(/__PORT__/, P); gsub(/__SCHEME__/, S)
       if (index($0, "__UPSTREAM_TLS__")) { sub(/__UPSTREAM_TLS__/, ""); gsub(/\\n/, "\n", T); printf "%s", T }
       print }
-' service-template/service.conf.in > "$site"
+' scripts/templates/service.conf.in > "$site"
 
 # Port mapping, inserted just above the end marker.
 tmp=$(mktemp)
@@ -66,9 +67,9 @@ printf '%s\n' "$block" >> .env.example
 [ -f .env ] && printf '%s\n' "$block" >> .env
 
 # Starter override for the project.
-mkdir -p service-template/out
+mkdir -p scripts/out
 sed -e "s/__NAME__/$name/g" -e "s/__ALIAS__/$alias/g" \
-    service-template/docker-compose.nginx.yml.in > "service-template/out/$name.docker-compose.nginx.yml"
+    scripts/templates/docker-compose.nginx.yml.in > "scripts/out/$name.docker-compose.nginx.yml"
 
 cat <<EOF
 Added $name.
@@ -76,7 +77,7 @@ Added $name.
   Site:      $site
   Port:      https://<${var}_SERVER_NAME>:$port  (compose.yaml)
   Settings:  ${var}_* in .env.example$( [ -f .env ] && printf ' and .env' )
-  Project:   service-template/out/$name.docker-compose.nginx.yml
+  Project:   scripts/out/$name.docker-compose.nginx.yml
 
 Next:
   1. Copy that override into the $name project as docker-compose.nginx.yml and

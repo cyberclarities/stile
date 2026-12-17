@@ -44,6 +44,12 @@ Upstreams are resolved per request, not at startup. A project that is down
 returns 502 on its own port; it does not keep nginx from starting or take the
 other projects down with it.
 
+## Requirements
+
+Docker Compose 2.24.4 or later. Plumb's override uses `ports: !reset []` to
+stop publishing 6443, which older versions do not understand. Check with
+`docker compose version`.
+
 ## First run
 
 ```sh
@@ -149,29 +155,6 @@ Docker Compose 2.24.4 or later. Plumb's override uses `ports: !reset []` to
 stop publishing 6443, which older versions do not understand. Check with
 `docker compose version`.
 
-## SBOM
-
-`manifest/sbom.spdx.json` is the source SBOM, kept in git and rebuilt with
-`python3 scripts/build_spdx_sbom.py`. It lists Stile's own files with
-checksums, the base image and the apk packages, without versions the source
-does not pin. The image SBOM below has the versions.
-
-`./sbom.sh` writes an SPDX 2.3 SBOM for the built image to `sbom/`, in JSON
-and tag-value. Run it on the host that runs the proxy, after a build:
-
-```sh
-docker compose build && ./sbom.sh
-```
-
-It scans the image, not the Dockerfile. The base image and openssl are not
-pinned, so only the built image says which packages are really in it. Files
-are named for the image ID, which ties each SBOM to one build. `sbom/` is
-ignored by git; keep the files with whatever release record needs them.
-
-syft does the scanning, from its own container (`anchore/syft`, override
-with `SYFT_IMAGE`) or a local install if one is on the PATH. It reads a
-`docker save` archive and is never given the Docker socket.
-
 ## Files
 
 ```
@@ -184,10 +167,6 @@ nginx/snippets/https-listener.conf  http2, http-to-https redirect
 sites/*.conf.template            one per service
 docker-entrypoint.d/40-local-ca.sh  local CA and per-site certificates
 certs/                           optional real certificates
-ADMIN_GUIDE.md                   running, changing and troubleshooting Stile
 add-service.sh                   scaffolds a new service
-sbom.sh                          SPDX SBOM of the built image, into sbom/
-scripts/build_spdx_sbom.py       SPDX SBOM of the source, into manifest/
-manifest/sbom.spdx.json          that SBOM, kept in git
 service-template/                what add-service.sh fills in
 ```

@@ -2,8 +2,8 @@
 .env.*
 !.env.example
 certs/*
-!certs/README.md
-service-template/out/
+!certs/.gitkeep
+scripts/out/
 stile-ca.crt
 .DS_Store
 sbom/
