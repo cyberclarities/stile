@@ -8,7 +8,7 @@ own TCP port, so nobody's bookmarks change:
 
 | Project | Users browse to (host port) | Stile forwards to (inside Docker) | Set by |
 |---------|------------------------------------|-----------------------------|--------|
-| plumb   | `https://<PLUMB_SERVER_NAME>:6443`  | `plumb:6443`, over HTTPS    | `PLUMB_PORT`, 6443 unless set in `plumb/config/plumb.env` |
+| plumb (parked) | `https://<PLUMB_SERVER_NAME>:6443`  | `plumb:6443`, over HTTPS    | `PLUMB_PORT`, 6443 unless set in `plumb/config/plumb.env` |
 | cairn   | `https://<CAIRN_SERVER_NAME>:7443`  | `cairn-web:5000`, plain HTTP | `PORT` in `cairn/.env` |
 | skerry  | `https://<SKERRY_SERVER_NAME>:8443` | `skerry-web:5000`, plain HTTP | `PORT` in `skerry/.env` |
 
@@ -25,6 +25,9 @@ unset, so keep `PORT=5000` in `cairn/.env` or point `CAIRN_UPSTREAM` at 5002.
 
 Using the proxy is a choice each project makes in its own `.env`. Caddy stays
 the default, and switching back is one commented line.
+
+Running it day to day, troubleshooting, backups and certificates are in the
+[Administrator Guide](ADMIN_GUIDE.md).
 
 ## How it fits together
 
@@ -148,6 +151,11 @@ stop publishing 6443, which older versions do not understand. Check with
 
 ## SBOM
 
+`manifest/sbom.spdx.json` is the source SBOM, kept in git and rebuilt with
+`python3 scripts/build_spdx_sbom.py`. It lists Stile's own files with
+checksums, the base image and the apk packages, without versions the source
+does not pin. The image SBOM below has the versions.
+
 `./sbom.sh` writes an SPDX 2.3 SBOM for the built image to `sbom/`, in JSON
 and tag-value. Run it on the host that runs the proxy, after a build:
 
@@ -176,7 +184,10 @@ nginx/snippets/https-listener.conf  http2, http-to-https redirect
 sites/*.conf.template            one per service
 docker-entrypoint.d/40-local-ca.sh  local CA and per-site certificates
 certs/                           optional real certificates
+ADMIN_GUIDE.md                   running, changing and troubleshooting Stile
 add-service.sh                   scaffolds a new service
 sbom.sh                          SPDX SBOM of the built image, into sbom/
+scripts/build_spdx_sbom.py       SPDX SBOM of the source, into manifest/
+manifest/sbom.spdx.json          that SBOM, kept in git
 service-template/                what add-service.sh fills in
 ```

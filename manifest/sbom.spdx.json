@@ -1,0 +1,323 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "stile",
+  "documentNamespace": "https://spdx.org/spdxdocs/stile-ce6d6219-bbac-4dc6-84e2-3b587fafb454",
+  "creationInfo": {
+    "created": "2026-12-11T20:10:34Z",
+    "creators": [
+      "Organization: CyberClarities",
+      "Tool: stile-build_spdx_sbom"
+    ],
+    "licenseListVersion": "3.25"
+  },
+  "comment": "Generated from the source tree by scripts/build_spdx_sbom.py. Describes what the image is built from, not a built image: the base image tag floats and apk packages are unpinned, so their versions are not asserted. Run ./sbom.sh on the host for an image-level SBOM with exact versions. licenseConcluded is NOASSERTION throughout: declared licenses are the projects' own metadata, not a legal review. Not listed: syft, which sbom.sh runs to scan the image and which is not part of it. Parked sites, not rendered: plumb.conf.template.off.",
+  "documentDescribes": [
+    "SPDXRef-Package-stile"
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-stile",
+      "name": "stile",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": true,
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "a045f18b7d07da7d327a28e6e7dd4aee83d248b8"
+      },
+      "supplier": "Organization: CyberClarities",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "licenseInfoFromFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION",
+      "primaryPackagePurpose": "CONTAINER",
+      "hasFiles": [
+        "SPDXRef-File-1",
+        "SPDXRef-File-2",
+        "SPDXRef-File-3",
+        "SPDXRef-File-4",
+        "SPDXRef-File-5",
+        "SPDXRef-File-6",
+        "SPDXRef-File-7",
+        "SPDXRef-File-8"
+      ],
+      "comment": "Shared Nginx reverse proxy. Built as the stile:local image. No license file and no version number yet."
+    },
+    {
+      "SPDXID": "SPDXRef-Container-nginx-unprivileged-stable-alpine",
+      "name": "nginxinc/nginx-unprivileged",
+      "downloadLocation": "https://hub.docker.com/r/nginxinc/nginx-unprivileged",
+      "filesAnalyzed": false,
+      "supplier": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "stable-alpine",
+      "primaryPackagePurpose": "CONTAINER",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:docker/nginxinc/nginx-unprivileged@stable-alpine"
+        }
+      ],
+      "comment": "Base image (FROM in Dockerfile), published by nginxinc on Docker Hub. The license is nginx's own; the image also carries Alpine packages under their own licenses. The tag floats: the nginx release, the Alpine release and every package in it change on rebuild. Pin by digest for a reproducible image."
+    },
+    {
+      "SPDXID": "SPDXRef-APK-openssl",
+      "name": "openssl",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "supplier": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "copyrightText": "NOASSERTION",
+      "primaryPackagePurpose": "APPLICATION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:apk/alpine/openssl"
+        }
+      ],
+      "comment": "apk add in Dockerfile, for the openssl command; 40-local-ca.sh issues the local CA and site certificates with it. Unpinned; the version resolves at build time. Run 'apk info -v' in the container for the exact version."
+    }
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-1",
+      "fileName": "./Dockerfile",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "6a703fe961a6acdf841b476dbffefb8afb9d40d1"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "332ec7fb4e12556fc06a5a449ff1718131896802f005e76beb062a467aa4705f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-2",
+      "fileName": "./compose.yaml",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "d14b11218e44d3ddc7e0e700794fe95a4b0bf936"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c737847372245ad0fef507410ef71fde799f8fe6fb0f1b7e269382ab9217cb0f"
+        }
+      ],
+      "fileTypes": [
+        "OTHER"
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-3",
+      "fileName": "./nginx/nginx.conf",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "eb82e29c85eb306abe0c0115611ad24190582442"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3b1930d8b24c3af94e2c130df97d8f6c435018e18c86fff0ae254ddb30eed6e6"
+        }
+      ],
+      "fileTypes": [
+        "OTHER"
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-4",
+      "fileName": "./nginx/snippets/https-listener.conf",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "54acf36eb0dc2896a0d6c84657d73f9eb323d58f"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c5e7fdd579302e40af808ae94b0b5459d3d617770dafcc383a8261dff2150dbc"
+        }
+      ],
+      "fileTypes": [
+        "OTHER"
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-5",
+      "fileName": "./nginx/snippets/proxy.conf",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "283fb5644189a9299ef2c864bb3773876b5f1502"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "789b0970969162ebe9471f9737c7ecd2dc9c1a4e095b089293b75a24f932a05e"
+        }
+      ],
+      "fileTypes": [
+        "OTHER"
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-6",
+      "fileName": "./docker-entrypoint.d/40-local-ca.sh",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "93b99aef5b490c7e27123e16eaa0ee4178b18d69"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d9efebe5f1794caedc3f64ceef1239c150acdd0c058d57db73de6644cd4955aa"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-7",
+      "fileName": "./sites/cairn.conf.template",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "d60e13f84a3b4cc226c0b146cf11e97e01f9714b"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9fcf9632c74664439e2eccda4c305749624d3b1ec57b5cd398f145832dcc7777"
+        }
+      ],
+      "fileTypes": [
+        "OTHER"
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-8",
+      "fileName": "./sites/skerry.conf.template",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "8d5b55f8ff4b1d7f8be9b3a5141aca37b6004363"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ddb98bf7795c6fe1594ae2e87e72c9fa1918d4614df0b5524742b894ca7f94ad"
+        }
+      ],
+      "fileTypes": [
+        "OTHER"
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-stile"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-1"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-2"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-3"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-4"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-5"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-6"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-7"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-8"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Container-nginx-unprivileged-stable-alpine"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-stile",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-APK-openssl"
+    }
+  ]
+}
